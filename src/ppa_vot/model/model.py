@@ -186,6 +186,14 @@ class BilevelModel:
 
     def solve(self):
         # self.m.Params.TimeLimit = 1800  # seconds; the exporter keeps the best solution found
+        # plain Gurobi log of this run, next to main.log (here, not in configure_model:
+        # paths.run only resolves inside a Hydra run, scripts build the model without one)
+        self.m.setParam("LogFile", f"{self.cfg.paths.run}/gurobi.log")
+        # old run configs have no write_mps key, hence .get
+        if self.cfg.simulations.solver.get("write_mps", False):
+            self.m.update()
+            self.m.write(f"{self.cfg.paths.run}/model.mps.bz2")  # parameters are not stored in MPS
+            log.info("model written to %s/model.mps.bz2", self.cfg.paths.run)
         self.m.optimize()
         m = self.m
         # Runtime is wall clock (inflated by suspends); Work is deterministic, use it to compare

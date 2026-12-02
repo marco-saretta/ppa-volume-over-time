@@ -1,6 +1,7 @@
 # My stuff
 notes/
 overleaf/
+gurobi_report/*
 
 # Data / generated outputs
 /data/
