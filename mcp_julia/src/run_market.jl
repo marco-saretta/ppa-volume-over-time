@@ -14,6 +14,6 @@ d = load_dataset(name)
 time_limit = 4 * 3600                       # seconds per PATH solve
 rk = nbs_kkt(d; V0, S0, time_limit)
 save_result(outdir, "nbs_kkt", rk)
-rm_ = market(d; V0, S0, time_limit)
+rm_ = market(d; V0, S0 = market_strike(d, V0), time_limit)   # closed-form start strike
 save_result(outdir, "market", rm_)
 println("written to $outdir")

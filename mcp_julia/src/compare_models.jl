@@ -47,14 +47,16 @@ println("=== $which: start of the PATH models V0 $(round(V0, digits = 4)), S0 $(
 
 r = nbs_kkt(d; V0, S0)
 push!(rows, ("NBS as KKT (PATH)", "same as above", r.V, r.S, r.w_G, r.w_L))
-r = market(d; V0, S0)
+S0_mk = market_strike(d, V0)               # closed-form market strike at V0 (see equilibria.jl)
+println("market start: S0 = $(round(S0_mk, digits = 4)) (seller's risk-adjusted marginal cost at V0)")
+r = market(d; V0, S0 = S0_mk)
 push!(rows, ("market equilibrium", "price takers, S clears V", r.V, r.S, r.w_G, r.w_L))
 SG, SL = S0, S0
 for p in (0.5, 0.1, 0.01, 0.001)
-    r = offers(d; p, V0, S0G = SG, S0L = SL)
-    push!(rows, ("offers p=$p, G proposes", "G proposes, L accepts", r.G.V, r.G.S, r.G.w_G, r.G.w_L))
-    push!(rows, ("offers p=$p, L proposes", "L proposes, G accepts", r.L.V, r.L.S, r.L.w_G, r.L.w_L))
-    global SG, SL = r.G.S, r.L.S
+    ro = offers(d; p, V0, S0G = SG, S0L = SL)
+    push!(rows, ("offers p=$p, G proposes", "G proposes, L accepts", ro.G.V, ro.G.S, ro.G.w_G, ro.G.w_L))
+    push!(rows, ("offers p=$p, L proposes", "L proposes, G accepts", ro.L.V, ro.L.S, ro.L.w_G, ro.L.w_L))
+    global SG, SL = ro.G.S, ro.L.S
 end
 
 println()

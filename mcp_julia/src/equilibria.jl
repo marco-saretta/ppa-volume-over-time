@@ -63,6 +63,19 @@ function cvar_tail(phi, alpha, beta)
     return th, z, max.(z .- phi, 0.0)
 end
 
+"""Market strike at volume V from the seller's row, sum_w theta-tilde^G_w sum_t (S - rho_tw) = 0:
+S = sum_w theta-tilde^G_w sum_t rho_tw / |T|. theta-tilde^G does not depend on S (S shifts every scenario's
+earnings by |T| S V), so this is exact at the market V and is used as PATH's starting strike."""
+function market_strike(d, V)
+    q, rho = cheapest_path(d, V)
+    AG, _ = merchant(d)
+    C = [sum(d.sc_prices[:, t, w] .* q[:, t, w]) for t in 1:d.n_T, w in 1:d.n_Omega]
+    phiG = vec(sum(AG .- C, dims = 1))                 # earnings at S = 0: only the order matters
+    th, _, _ = cvar_tail(phiG, d.alpha_G, d.beta_G)
+    tt = (1 - d.beta_G) .* d.pi .+ th                  # theta-tilde^G, sums to 1
+    return sum(tt[w] * sum(rho[:, w]) for w in 1:d.n_Omega) / d.n_T
+end
+
 # ---------------------------------------------------------------- the contract block
 
 """One contract (V, S): variables and the KKT rows shared by all institutions.
