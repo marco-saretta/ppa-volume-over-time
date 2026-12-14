@@ -2,5 +2,5 @@ defaults:
   - paths: default
   - data: default
   - logger: default
-  - simulations: demo
+  - simulations: default
   - _self_
